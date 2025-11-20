@@ -1,0 +1,5 @@
+services:
+  db_almacen:
+    image: postgres:13
+    env_file:
+      - microservicios/variables_entorno/misdb.env
