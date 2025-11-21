@@ -1,5 +1,28 @@
 services:
+  info_almacenes:
+    build:
+      context: microservicios/info_almacenes
+      dockerfile: Dockerfile
+    ports:
+      - "1234:8000"
+    depends_on:
+      db_almacen:
+        condition: service_healthy
+    env_file:
+      - microservicios/info_almacenes/ms.env
   db_almacen:
     image: postgres:13
     env_file:
       - microservicios/variables_entorno/misdb.env
+    ports:
+      - 5432:5432
+    volumes:
+      - db_almacen:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "psql -U $${POSTGRES_USER} -d $${POSTGRES_DB} -c 'SELECT 1' || exit 1" ]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+volumes:
+  db_almacen:
+    driver: local
