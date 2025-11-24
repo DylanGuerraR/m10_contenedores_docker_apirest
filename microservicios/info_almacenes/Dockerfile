@@ -1,4 +1,4 @@
-FROM python:3.9-slim
+FROM python:3.10.17-slim
 
 WORKDIR /app
 
@@ -11,4 +11,4 @@ COPY . .
 EXPOSE 8000
 
 # Comando de arranque
-CMD ["uvicorn", "api_almacen:app", "--host", "0.0.0.0", "--port", "8000"]
+ENTRYPOINT ["uvicorn", "api_almacen:app", "--host", "0.0.0.0", "--port", "8000"]

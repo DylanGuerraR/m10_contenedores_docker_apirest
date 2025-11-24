@@ -15,7 +15,7 @@ services:
     env_file:
       - microservicios/variables_entorno/misdb.env
     ports:
-      - 5432:5432
+      - "5432:5432"
     volumes:
       - db_almacen:/var/lib/postgresql/data
     healthcheck:
@@ -23,6 +23,100 @@ services:
       interval: 5s
       timeout: 5s
       retries: 3
+
+  info_clientes:
+    build:
+      context: microservicios/info_clientes
+      dockerfile: Dockerfile
+    ports:
+      - "1235:8000"
+    depends_on:
+      db_clientes:
+        condition: service_healthy
+    env_file:
+      - microservicios/info_clientes/ms.env
+  db_clientes:
+    image: postgres:13
+    env_file:
+      - microservicios/variables_entorno/misdb.env
+    ports:
+      - "5433:5432"
+    volumes:
+      - db_clientes:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "psql -U $${POSTGRES_USER} -d $${POSTGRES_DB} -c 'SELECT 1' || exit 1" ]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+
+  info_pedidos:
+    build:
+      context: microservicios/info_pedidos
+      dockerfile: Dockerfile
+    ports:
+      - "1236:8000"
+    depends_on:
+      db_pedidos:
+        condition: service_healthy
+    env_file:
+      - microservicios/info_pedidos/ms.env
+  db_pedidos:
+    image: postgres:13
+    env_file:
+      - microservicios/variables_entorno/misdb.env
+    ports:
+      - "5434:5432"
+    volumes:
+      - db_pedidos:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "psql -U $${POSTGRES_USER} -d $${POSTGRES_DB} -c 'SELECT 1' || exit 1" ]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+
+  info_orquestador:
+    build: ./microservicios/orquestador
+    container_name: info_orquestador
+    ports:
+      - "1237:8003"
+    depends_on:
+      - info_clientes
+      - info_almacenes
+      - info_pedidos
+
+  info_reporting:
+    build:
+      context: microservicios/info_reporting
+      dockerfile: Dockerfile
+    ports:
+      - "1238:8000"
+    depends_on:
+      db_reporting:
+        condition: service_healthy
+      info_orquestador:
+        condition: service_started
+    env_file:
+      - microservicios/info_reporting/ms.env
+  db_reporting:
+    image: postgres:13
+    env_file:
+      - microservicios/variables_entorno/misdb.env
+    ports:
+      - "5435:5432"
+    volumes:
+      - db_reporting:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "psql -U $${POSTGRES_USER} -d $${POSTGRES_DB} -c 'SELECT 1' || exit 1" ]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+
 volumes:
   db_almacen:
+    driver: local
+  db_clientes:
+    driver: local
+  db_pedidos:
+    driver: local
+  db_reporting:
     driver: local
