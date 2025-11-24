@@ -1,15 +1,15 @@
 services:
   info_almacenes:
     build:
-      context: microservicios/info_almacenes
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: microservicios/info_almacenes/Dockerfile
     ports:
       - "1234:8000"
     depends_on:
       db_almacen:
         condition: service_healthy
-    env_file:
-      - microservicios/info_almacenes/ms.env
+    environment:
+      - DATABASE_URL=postgresql+psycopg2://mi_pg_user:mi_pg_password@db_almacen:5432/mi_pg_db
   db_almacen:
     image: postgres:13
     env_file:
@@ -26,15 +26,15 @@ services:
 
   info_clientes:
     build:
-      context: microservicios/info_clientes
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: microservicios/info_clientes/Dockerfile
     ports:
       - "1235:8000"
     depends_on:
       db_clientes:
         condition: service_healthy
-    env_file:
-      - microservicios/info_clientes/ms.env
+    environment:
+      - DATABASE_URL=postgresql+psycopg2://mi_pg_user:mi_pg_password@db_clientes:5432/mi_pg_db
   db_clientes:
     image: postgres:13
     env_file:
@@ -51,15 +51,15 @@ services:
 
   info_pedidos:
     build:
-      context: microservicios/info_pedidos
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: microservicios/info_pedidos/Dockerfile
     ports:
       - "1236:8000"
     depends_on:
       db_pedidos:
         condition: service_healthy
-    env_file:
-      - microservicios/info_pedidos/ms.env
+    environment:
+      - DATABASE_URL=postgresql+psycopg2://mi_pg_user:mi_pg_password@db_pedidos:5432/mi_pg_db
   db_pedidos:
     image: postgres:13
     env_file:
@@ -75,7 +75,9 @@ services:
       retries: 3
 
   info_orquestador:
-    build: ./microservicios/orquestador
+    build:
+      context: .
+      dockerfile: microservicios/orquestador/Dockerfile
     container_name: info_orquestador
     ports:
       - "1237:8003"
@@ -86,8 +88,8 @@ services:
 
   info_reporting:
     build:
-      context: microservicios/info_reporting
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: microservicios/info_reporting/Dockerfile
     ports:
       - "1238:8000"
     depends_on:
@@ -95,8 +97,8 @@ services:
         condition: service_healthy
       info_orquestador:
         condition: service_started
-    env_file:
-      - microservicios/info_reporting/ms.env
+    environment:
+      - DATABASE_URL=postgresql+psycopg2://mi_pg_user:mi_pg_password@db_reporting:5432/mi_pg_db
   db_reporting:
     image: postgres:13
     env_file:

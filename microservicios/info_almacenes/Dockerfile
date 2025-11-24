@@ -5,7 +5,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . .
+COPY microservicios/info_almacenes/ .
 
 # Exponer el puerto interno (FastAPI por defecto 8000)
 EXPOSE 8000
